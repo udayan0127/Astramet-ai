@@ -1,0 +1,5 @@
+part_id,part_name,alloy_or_material,quantity,unit_weight_kg
+RAD-01,AESA Gimbal Azimuth Drive Magnet,NdFeB-N48SH,8,1.4
+RAD-02,T/R Module RF Front-End Wafer,GaAs-MMIC,24,0.05
+RAD-03,Gimbal Structural Yoke Housing,Ti-6Al-4V,2,12.5
+RAD-04,High-Temp Servo Actuator Rotor,SmCo-2:17,4,0.85

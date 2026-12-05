@@ -1,0 +1,4 @@
+part_id,part_name,alloy_or_material,quantity,unit_weight_kg
+UAV-01,BLDC Propulsion Rotor Magnet Array,NdFeB-N48SH,16,0.35
+UAV-02,Motor Stator End-Bell,Ti-6Al-4V,4,1.1
+UAV-03,Exhaust Duct Heat Shield,Inconel-718,2,2.4

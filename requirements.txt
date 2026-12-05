@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+langgraph>=0.2.50
+langchain-openai>=0.2.10
+langchain-google-genai>=2.0.5
+psycopg[binary]>=3.2.0
+pgvector>=0.3.6
+redis>=5.2.0
+pydantic>=2.9.0
+python-dotenv>=1.0.1

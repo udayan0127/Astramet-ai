@@ -1,0 +1,108 @@
+{
+  "NdFeB-N48SH": {
+    "category": "Permanent Magnet (High-Temp Sintered)",
+    "aerospace_use": "Radar gimbals, actuator motors, UAV propulsion",
+    "elements_pct": {
+      "Nd": 24.0,
+      "Pr": 5.0,
+      "Dy": 4.5,
+      "Tb": 1.5,
+      "Fe": 64.0,
+      "B": 1.0
+    },
+    "substitute_alloys": [
+      "SmCo-2:17",
+      "Dy-free Grain-Boundary-Diffused NdFeB"
+    ]
+  },
+  "SmCo-2:17": {
+    "category": "Permanent Magnet (Samarium-Cobalt)",
+    "aerospace_use": "High-temperature missile & fighter actuators",
+    "elements_pct": {
+      "Sm": 25.0,
+      "Co": 50.0,
+      "Fe": 15.0,
+      "Cu": 8.0,
+      "Zr": 2.0
+    },
+    "substitute_alloys": [
+      "NdFeB-N48SH"
+    ]
+  },
+  "Inconel-718": {
+    "category": "Nickel-Based Superalloy",
+    "aerospace_use": "Jet engine compressor discs, casings, fasteners",
+    "elements_pct": {
+      "Ni": 52.5,
+      "Cr": 19.0,
+      "Fe": 18.5,
+      "Nb": 5.1,
+      "Mo": 3.0,
+      "Ti": 0.9,
+      "Co": 1.0
+    },
+    "substitute_alloys": [
+      "MIDHANI Superni-718",
+      "Waspaloy"
+    ]
+  },
+  "Rene-N5": {
+    "category": "Single-Crystal Nickel Superalloy",
+    "aerospace_use": "Hot-section high-pressure turbine blades",
+    "elements_pct": {
+      "Ni": 62.0,
+      "Co": 7.5,
+      "Cr": 7.0,
+      "Ta": 6.5,
+      "Al": 6.2,
+      "W": 5.0,
+      "Re": 3.0,
+      "Mo": 1.5,
+      "Hf": 0.15
+    },
+    "substitute_alloys": [
+      "CMSX-4",
+      "Rene-N4 (Re-free variant)"
+    ]
+  },
+  "Ti-6Al-4V": {
+    "category": "Alpha-Beta Titanium Alloy",
+    "aerospace_use": "Airframe forgings, fan blades, UAV structural housings",
+    "elements_pct": {
+      "Ti": 90.0,
+      "Al": 6.0,
+      "V": 4.0
+    },
+    "substitute_alloys": [
+      "MIDHANI Titan-31",
+      "Ti-6Al-2Sn-4Zr-2Mo"
+    ]
+  },
+  "Waspaloy": {
+    "category": "Nickel-Cobalt Superalloy",
+    "aerospace_use": "Turbine rings, shafts, high-temp seals",
+    "elements_pct": {
+      "Ni": 58.0,
+      "Cr": 19.5,
+      "Co": 13.5,
+      "Mo": 4.3,
+      "Ti": 3.0,
+      "Al": 1.4
+    },
+    "substitute_alloys": [
+      "MIDHANI Superni-263",
+      "Inconel-718"
+    ]
+  },
+  "GaAs-MMIC": {
+    "category": "Compound Semiconductor Wafer",
+    "aerospace_use": "AESA radar T/R modules, EW transceivers",
+    "elements_pct": {
+      "Ga": 48.2,
+      "As": 51.8
+    },
+    "substitute_alloys": [
+      "GaN-on-SiC HEMT"
+    ]
+  }
+}

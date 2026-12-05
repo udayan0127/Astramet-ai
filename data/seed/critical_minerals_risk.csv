@@ -1,0 +1,13 @@
+symbol,name,india_import_reliance_pct,top_refining_share_pct,export_control_active,risk_score,primary_bottleneck
+Dy,Dysprosium,98,99,Yes,96,Heavy rare earth separation monopoly; critical for high-temp NdFeB coercivity
+Tb,Terbium,98,99,Yes,95,Heavy rare earth export licensing restrictions; acute defense magnet shortage
+Ga,Gallium,95,98,Yes,92,Export controls on refined gallium for AESA radar semiconductors
+Re,Rhenium,100,82,No,88,Byproduct of molybdenum mining; essential for single-crystal turbine blades
+Nd,Neodymium,85,89,Partial,84,"Domestic monazite abundant in India, but midstream metallization/sintering scaling up"
+Pr,Praseodymium,85,89,Partial,82,Co-mined with Nd; bottleneck in domestic NdPr oxide-to-metal conversion
+Co,Cobalt,94,76,No,79,Refining concentration and EV/aerospace demand competition
+Sm,Samarium,90,92,Partial,81,Used in SmCo high-temperature defense magnets; limited domestic reduction capacity
+Ta,Tantalum,92,68,No,74,Conflict-mineral traceability and superalloy/capacitor demand
+Ti,Titanium,45,58,No,52,"India produces ilmenite/sponge (KMML/MIDHANI), but aerospace-grade VAR ingot capacity constrained"
+Ni,Nickel,88,65,No,63,High-purity Class-1 aerospace nickel import dependence
+Nb,Niobium,95,85,No,71,Single-country primary supply concentration

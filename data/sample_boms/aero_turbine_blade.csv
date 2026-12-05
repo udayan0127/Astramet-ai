@@ -1,0 +1,5 @@
+part_id,part_name,alloy_or_material,quantity,unit_weight_kg
+TRB-01,HPT Stage-1 Single Crystal Blade,Rene-N5,48,0.42
+TRB-02,Compressor Rear Frame Casing,Inconel-718,1,34.0
+TRB-03,Turbine Seal Retaining Ring,Waspaloy,4,5.2
+TRB-04,Fan Inlet Guide Vane,Ti-6Al-4V,24,1.8
