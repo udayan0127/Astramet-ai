@@ -1,15 +1,28 @@
+﻿from __future__ import annotations
+
 import os
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import sys
+from pathlib import Path
+
 from dotenv import load_dotenv
-import redis
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 load_dotenv()
 
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from services.worker.graph import run_bom_analysis  # noqa: E402
+
+SAMPLE_BOMS_DIR = ROOT_DIR / "data" / "sample_boms"
+FRONTEND_INDEX = ROOT_DIR / "frontend" / "index.html"
+
 app = FastAPI(
-    title="AstraMet AI Gateway",
-    description="Critical Mineral & Aerospace Alloy Supply-Chain Risk API",
-    version="0.1.0",
+    title="AstraMet-AI Sovereign Supply-Chain Engine",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -19,15 +32,50 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/astramet")
-cache_client = redis.from_url(REDIS_URL, decode_responses=True)
+
+@app.get("/")
+def serve_frontend():
+    if FRONTEND_INDEX.exists():
+        return FileResponse(FRONTEND_INDEX)
+    return {"service": "AstraMet-AI API", "docs": "/docs"}
 
 
 @app.get("/health")
-def health_check():
+def health():
     return {
         "status": "ok",
-        "service": "astramet-api",
-        "environment": os.getenv("ENVIRONMENT", "development"),
+        "gemini_configured": bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")),
+        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-4-hydrogen"),
+        "database_configured": bool(os.getenv("DATABASE_URL")),
+        "sample_boms": sorted(p.stem for p in SAMPLE_BOMS_DIR.glob("*.csv")),
     }
+
+
+@app.get("/api/boms")
+def list_sample_boms():
+    return {
+        "boms": [
+            {"id": p.stem, "filename": p.name}
+            for p in sorted(SAMPLE_BOMS_DIR.glob("*.csv"))
+        ]
+    }
+
+
+@app.post("/api/analyze/sample/{bom_id}")
+def analyze_sample_bom(bom_id: str):
+    bom_path = SAMPLE_BOMS_DIR / f"{bom_id}.csv"
+    if not bom_path.exists():
+        raise HTTPException(status_code=404, detail=f"Sample BOM '{bom_id}' not found.")
+    result = run_bom_analysis(bom_id, bom_path.read_text(encoding="utf-8"))
+    result.pop("bom_csv_text", None)
+    return result
+
+
+@app.post("/api/analyze/upload")
+async def analyze_uploaded_bom(file: UploadFile = File(...)):
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Please upload a valid .csv BOM file.")
+    content = (await file.read()).decode("utf-8-sig")
+    result = run_bom_analysis(Path(file.filename).stem, content)
+    result.pop("bom_csv_text", None)
+    return result
