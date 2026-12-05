@@ -1,5 +1,707 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>AstraMet AI</title></head>
-<body><h1>AstraMet AI — Aerospace Critical Mineral & Alloy Risk Engine</h1></body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstraMet-AI — Sovereign Aerospace Supply-Chain Engine</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #121a2b;
+      --surface-2: #182238;
+      --border: #253352;
+      --text: #e6edf7;
+      --muted: #8fa3c4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --critical: #ef4444;
+      --high: #f97316;
+      --moderate: #eab308;
+      --low: #22c55e;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at top right, #16223b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 27, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #08101c;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .status-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-family: var(--mono);
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--low); box-shadow: 0 0 8px var(--low); }
+    .dot.warn { background: var(--moderate); }
+    .dot.err { background: var(--critical); }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) { .controls-grid { grid-template-columns: 1fr; } }
+
+    .control-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .control-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    select, button {
+      font-family: var(--font);
+      font-size: 0.9rem;
+      border-radius: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+    }
+    select {
+      flex: 1; min-width: 200px;
+      background: var(--bg); color: var(--text);
+    }
+    .btn {
+      cursor: pointer; font-weight: 600; transition: 0.15s ease;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101e; border: none;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      font-size: 0.8rem; padding: 6px 12px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s ease;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text);
+    }
+    .dropzone input { display: none; }
+
+    /* Loading & Error */
+    .banner {
+      padding: 12px 16px; border-radius: 10px; font-size: 0.9rem;
+      display: none; align-items: center; gap: 12px;
+    }
+    .banner.show { display: flex; }
+    .banner.loading { background: rgba(56, 189, 248, 0.12); border: 1px solid var(--accent); }
+    .banner.error { background: rgba(239, 68, 68, 0.12); border: 1px solid var(--critical); color: #fecaca; }
+    .banner.warn { background: rgba(234, 179, 8, 0.12); border: 1px solid var(--moderate); color: #fef08a; }
+
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results */
+    #results { display: none; gap: 20px; }
+    #results.show { display: grid; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-val { font-size: 1.9rem; font-weight: 800; font-family: var(--mono); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .tier-badge {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; font-family: var(--mono);
+      margin-left: 8px; vertical-align: middle;
+    }
+    .tier-CRITICAL { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--critical); }
+    .tier-HIGH { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid var(--high); }
+    .tier-MODERATE { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid var(--moderate); }
+    .tier-LOW { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--low); }
+
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+    @media (max-width: 1024px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    td.num { font-family: var(--mono); text-align: right; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .bar-track {
+      width: 100%; min-width: 90px; height: 8px;
+      background: var(--bg); border-radius: 999px; overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Agent Trace */
+    .trace-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .trace-list { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .trace-list { grid-template-columns: 1fr; } }
+    .trace-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+    .trace-step strong { display: block; color: var(--accent); font-family: var(--mono); margin-bottom: 4px; }
+    .trace-step p { color: var(--muted); font-size: 0.78rem; }
+
+    /* RAG Passages */
+    .rag-grid { display: grid; gap: 12px; }
+    .rag-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-2);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .rag-meta {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 0.76rem; color: var(--accent); font-family: var(--mono);
+      margin-bottom: 6px;
+    }
+    .rag-body { font-size: 0.84rem; color: var(--text); white-space: pre-wrap; }
+
+    /* Executive Report Markdown */
+    .report-body { font-size: 0.93rem; color: var(--text); }
+    .report-body h1, .report-body h2, .report-body h3 {
+      margin: 18px 0 8px; color: #f8fafc; font-weight: 700;
+    }
+    .report-body h1 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .report-body h2 { font-size: 1.08rem; color: var(--accent); }
+    .report-body h3 { font-size: 0.96rem; color: var(--accent-2); }
+    .report-body p { margin-bottom: 10px; color: #d7e2f2; }
+    .report-body ul, .report-body ol { margin: 8px 0 12px 22px; color: #d7e2f2; }
+    .report-body li { margin-bottom: 5px; }
+    .report-body code {
+      font-family: var(--mono); font-size: 0.84em;
+      background: var(--bg); padding: 2px 5px; border-radius: 4px;
+    }
+    .report-body strong { color: #ffffff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">AM</div>
+        <div>
+          <h1>AstraMet-AI</h1>
+          <p>Aerospace Critical-Mineral &amp; Sovereign Supply-Chain Engine</p>
+        </div>
+      </div>
+      <div class="status-strip">
+        <span class="pill"><span id="dotApi" class="dot"></span><span id="txtApi">API: checking…</span></span>
+        <span class="pill"><span id="dotGemini" class="dot"></span><span id="txtGemini">Gemini: …</span></span>
+        <span class="pill"><span id="dotDb" class="dot"></span><span id="txtDb">Vector DB: …</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-title">
+        <span>1. Select Sample BOM or Upload Custom CSV</span>
+        <a href="/docs" target="_blank" style="color: var(--accent); text-decoration: none; font-size: 0.78rem;">OpenAPI Docs ↗</a>
+      </div>
+      <div class="controls-grid">
+        <div class="control-box">
+          <div style="font-size: 0.85rem; color: var(--muted);">Run a built-in aerospace BOM through the 4-agent LangGraph pipeline:</div>
+          <div class="control-row">
+            <select id="bomSelect"><option value="">Loading sample BOMs…</option></select>
+            <button id="runSampleBtn" class="btn">Run 4-Agent Analysis</button>
+          </div>
+        </div>
+        <div class="control-box">
+          <div style="font-size: 0.85rem; color: var(--muted);">Or analyze your own Bill of Materials (<code>.csv</code>):</div>
+          <label id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept=".csv" />
+            <span id="fileLabel">Drop a <strong>.csv</strong> BOM here or click to browse</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div id="loadingBanner" class="banner loading">
+      <div class="spinner"></div>
+      <span id="loadingText">Running 4-agent LangGraph pipeline (Stoichiometry → Risk Scoring → Corridor RAG → Gemini Executive Brief)…</span>
+    </div>
+    <div id="errorBanner" class="banner error"></div>
+
+    <div id="results">
+      <div id="unmatchedBanner" class="banner warn"></div>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-label">Overall Sovereign Risk</span>
+          <div class="kpi-val" id="kpiScore">—</div>
+          <span class="kpi-sub" id="kpiBomName">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Total BOM Mass</span>
+          <div class="kpi-val" id="kpiMass">—</div>
+          <span class="kpi-sub" id="kpiParts">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Critical Minerals Flagged</span>
+          <div class="kpi-val" id="kpiCritical">—</div>
+          <span class="kpi-sub" id="kpiElements">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">RAG Retrieval Backend</span>
+          <div class="kpi-val" id="kpiRag" style="font-size: 1.35rem; padding-top: 6px;">—</div>
+          <span class="kpi-sub" id="kpiPassages">—</span>
+        </div>
+      </section>
+
+      <!-- 4-Agent Execution Trace -->
+      <section class="card">
+        <div class="card-title"><span>4-Agent Execution Trace</span></div>
+        <div id="traceList" class="trace-list"></div>
+      </section>
+
+      <!-- Risk Table + Elemental Breakdown -->
+      <section class="two-col">
+        <div class="card">
+          <div class="card-title"><span>Critical Mineral Sovereign Risk Findings (Agent 2)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th style="text-align:right;">Mass (kg)</th>
+                  <th style="text-align:right;">Import Reliance</th>
+                  <th>Risk Score</th>
+                  <th style="text-align:right;">Score</th>
+                </tr>
+              </thead>
+              <tbody id="riskTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Elemental Mass Breakdown (Agent 1)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th style="text-align:right;">Mass (kg)</th>
+                  <th style="text-align:right;">Share</th>
+                  <th>Distribution</th>
+                </tr>
+              </thead>
+              <tbody id="elementTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Executive Report -->
+      <section class="card">
+        <div class="card-title">
+          <span>Sovereign Strategy &amp; Executive Brief (Agent 4 — Gemini)</span>
+          <div style="display:flex; gap:8px;">
+            <button id="copyReportBtn" class="btn-ghost">Copy Brief</button>
+            <button id="downloadJsonBtn" class="btn-ghost">Download JSON</button>
+          </div>
+        </div>
+        <div id="reportBody" class="report-body"></div>
+      </section>
+
+      <!-- Corridor RAG Passages -->
+      <section class="card">
+        <div class="card-title"><span>Sovereign Corridor Evidence Passages (Agent 3 — RAG)</span></div>
+        <div id="ragList" class="rag-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let lastResult = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function riskColor(score) {
+      if (score >= 80) return "var(--critical)";
+      if (score >= 65) return "var(--high)";
+      if (score >= 45) return "var(--moderate)";
+      return "var(--low)";
+    }
+
+    // Lightweight safe Markdown renderer for Gemini executive report
+    function renderMarkdown(md) {
+      const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+      let html = "";
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      };
+
+      const inlineFmt = (txt) => escapeHtml(txt)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { closeLists(); continue; }
+        if (line.startsWith("### ")) { closeLists(); html += `<h3>${inlineFmt(line.slice(4))}</h3>`; }
+        else if (line.startsWith("## ")) { closeLists(); html += `<h2>${inlineFmt(line.slice(3))}</h2>`; }
+        else if (line.startsWith("# ")) { closeLists(); html += `<h1>${inlineFmt(line.slice(2))}</h1>`; }
+        else if (/^[-*]\s+/.test(line)) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${inlineFmt(line.replace(/^[-*]\s+/, ""))}</li>`;
+        } else if (/^\d+\.\s+/.test(line)) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${inlineFmt(line.replace(/^\d+\.\s+/, ""))}</li>`;
+        } else if (/^---+$/.test(line)) {
+          closeLists();
+          html += `<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">`;
+        } else {
+          closeLists();
+          html += `<p>${inlineFmt(line)}</p>`;
+        }
+      }
+      closeLists();
+      return html || "<p>No executive report returned.</p>";
+    }
+
+    async function loadHealthAndBoms() {
+      try {
+        const hRes = await fetch("/health");
+        const h = await hRes.json();
+        $("dotApi").className = "dot ok";
+        $("txtApi").textContent = "API: online";
+
+        $("dotGemini").className = h.gemini_configured ? "dot ok" : "dot warn";
+        $("txtGemini").textContent = h.gemini_configured ? `Gemini: ${h.gemini_model}` : "Gemini: fallback";
+
+        $("dotDb").className = h.database_configured ? "dot ok" : "dot warn";
+        $("txtDb").textContent = h.database_configured ? "pgvector: configured" : "RAG: in-memory";
+      } catch (err) {
+        $("dotApi").className = "dot err";
+        $("txtApi").textContent = "API: offline";
+      }
+
+      try {
+        const bRes = await fetch("/api/boms");
+        const data = await bRes.json();
+        const select = $("bomSelect");
+        select.innerHTML = "";
+        (data.boms || []).forEach((b) => {
+          const opt = document.createElement("option");
+          opt.value = b.id;
+          opt.textContent = `${b.id} (${b.filename})`;
+          select.appendChild(opt);
+        });
+        if (!select.options.length) {
+          select.innerHTML = '<option value="">No sample BOMs found</option>';
+        }
+      } catch (err) {
+        $("bomSelect").innerHTML = '<option value="">Failed to load BOMs</option>';
+      }
+    }
+
+    function setLoading(active, msg) {
+      $("loadingBanner").classList.toggle("show", active);
+      if (msg) $("loadingText").textContent = msg;
+      $("runSampleBtn").disabled = active;
+      if (active) $("errorBanner").classList.remove("show");
+    }
+
+    function showError(msg) {
+      $("errorBanner").textContent = msg;
+      $("errorBanner").classList.add("show");
+    }
+
+    function renderResults(data) {
+      lastResult = data;
+      $("results").classList.add("show");
+
+      const score = Number(data.overall_risk_score ?? 0);
+      const tier = String(data.risk_tier || "LOW").toUpperCase();
+      $("kpiScore").innerHTML = `<span style="color:${riskColor(score)}">${score.toFixed(1)}</span><span class="tier-badge tier-${tier}">${escapeHtml(tier)}</span>`;
+      $("kpiBomName").textContent = `BOM: ${data.bom_name || "uploaded"}`;
+
+      const totalMass = Number(data.total_mass_kg ?? 0);
+      $("kpiMass").textContent = `${totalMass.toFixed(2)} kg`;
+      $("kpiParts").textContent = `${(data.bom_rows || []).length} line items parsed`;
+
+      const findings = data.risk_findings || [];
+      const elements = data.elemental_breakdown || [];
+      $("kpiCritical").textContent = findings.length;
+      $("kpiElements").textContent = `out of ${elements.length} total elements`;
+
+      const passages = data.rag_passages || [];
+      $("kpiRag").textContent = data.rag_backend || "in-memory";
+      $("kpiPassages").textContent = `${passages.length} corridor passages retrieved`;
+
+      // Unmatched alloys warning
+      const unmatched = data.unmatched_alloys || [];
+      if (unmatched.length) {
+        $("unmatchedBanner").textContent = `Unmatched alloys skipped in stoichiometry: ${unmatched.join(", ")}`;
+        $("unmatchedBanner").classList.add("show");
+      } else {
+        $("unmatchedBanner").classList.remove("show");
+      }
+
+      // Agent Trace
+      const traceEl = $("traceList");
+      traceEl.innerHTML = "";
+      (data.agent_trace || []).forEach((step, idx) => {
+        const div = document.createElement("div");
+        div.className = "trace-step";
+        if (typeof step === "string") {
+          div.innerHTML = `<strong>Agent ${idx + 1}</strong><p>${escapeHtml(step)}</p>`;
+        } else {
+          const title = step.agent || step.step || `Agent ${idx + 1}`;
+          const detail = step.summary || step.detail || step.message || JSON.stringify(step);
+          div.innerHTML = `<strong>${idx + 1}. ${escapeHtml(title)}</strong><p>${escapeHtml(detail)}</p>`;
+        }
+        traceEl.appendChild(div);
+      });
+
+      // Risk Findings Table
+      const riskBody = $("riskTableBody");
+      riskBody.innerHTML = "";
+      const sortedFindings = [...findings].sort((a, b) => Number(b.risk_score ?? b.score ?? 0) - Number(a.risk_score ?? a.score ?? 0));
+      sortedFindings.forEach((f) => {
+        const sc = Number(f.risk_score ?? f.score ?? 0);
+        const mass = Number(f.mass_kg ?? 0);
+        const reliance = f.india_import_reliance_pct ?? f.import_reliance_pct ?? f.import_reliance ?? "—";
+        const relianceTxt = typeof reliance === "number" ? `${reliance}%` : escapeHtml(reliance);
+        const label = f.mineral || f.name ? `${f.symbol} — ${f.mineral || f.name}` : (f.symbol || "—");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(label)}</strong></td>
+          <td class="num">${mass.toFixed(3)}</td>
+          <td class="num">${relianceTxt}</td>
+          <td><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, sc)}%;background:${riskColor(sc)};"></div></div></td>
+          <td class="num" style="color:${riskColor(sc)};font-weight:700;">${sc.toFixed(1)}</td>
+        `;
+        riskBody.appendChild(tr);
+      });
+      if (!sortedFindings.length) {
+        riskBody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No critical minerals matched.</td></tr>`;
+      }
+
+      // Elemental Breakdown Table
+      const elemBody = $("elementTableBody");
+      elemBody.innerHTML = "";
+      const sortedElems = [...elements].sort((a, b) => Number(b.mass_kg ?? 0) - Number(a.mass_kg ?? 0));
+      sortedElems.forEach((e) => {
+        const mass = Number(e.mass_kg ?? 0);
+        const pct = Number(e.mass_pct ?? e.share_pct ?? (totalMass > 0 ? (mass / totalMass) * 100 : 0));
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(e.symbol || e.element || "—")}</strong></td>
+          <td class="num">${mass.toFixed(3)}</td>
+          <td class="num">${pct.toFixed(2)}%</td>
+          <td><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:var(--accent);"></div></div></td>
+        `;
+        elemBody.appendChild(tr);
+      });
+
+      // Executive Report
+      $("reportBody").innerHTML = renderMarkdown(data.executive_report);
+
+      // RAG Passages
+      const ragEl = $("ragList");
+      ragEl.innerHTML = "";
+      passages.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "rag-card";
+        const src = p.source || p.title || p.heading || `Passage ${idx + 1}`;
+        const scoreVal = p.score !== undefined ? `relevance: ${Number(p.score).toFixed(3)}` : "";
+        const content = p.content || p.text || p.snippet || JSON.stringify(p);
+        card.innerHTML = `
+          <div class="rag-meta"><span>${escapeHtml(src)}</span><span>${escapeHtml(scoreVal)}</span></div>
+          <div class="rag-body">${escapeHtml(content)}</div>
+        `;
+        ragEl.appendChild(card);
+      });
+      if (!passages.length) {
+        ragEl.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">No corridor passages retrieved.</div>`;
+      }
+    }
+
+    async function runSample() {
+      const bomId = $("bomSelect").value;
+      if (!bomId) return;
+      setLoading(true, `Analyzing sample BOM "${bomId}" across all 4 agents…`);
+      try {
+        const res = await fetch(`/api/analyze/sample/${encodeURIComponent(bomId)}`, { method: "POST" });
+        if (!res.ok) throw new Error((await res.json()).detail || `HTTP ${res.status}`);
+        renderResults(await res.json());
+      } catch (err) {
+        showError(`Analysis failed: ${err.message}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function uploadFile(file) {
+      if (!file) return;
+      $("fileLabel").textContent = `Selected: ${file.name}`;
+      setLoading(true, `Uploading & analyzing "${file.name}" across all 4 agents…`);
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/analyze/upload", { method: "POST", body: fd });
+        if (!res.ok) throw new Error((await res.json()).detail || `HTTP ${res.status}`);
+        renderResults(await res.json());
+      } catch (err) {
+        showError(`Upload failed: ${err.message}`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    $("runSampleBtn").addEventListener("click", runSample);
+    $("fileInput").addEventListener("change", (e) => uploadFile(e.target.files[0]));
+
+    const dz = $("dropzone");
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      if (e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]);
+    });
+
+    $("copyReportBtn").addEventListener("click", async () => {
+      if (!lastResult?.executive_report) return;
+      await navigator.clipboard.writeText(lastResult.executive_report);
+      $("copyReportBtn").textContent = "Copied!";
+      setTimeout(() => ($("copyReportBtn").textContent = "Copy Brief"), 1500);
+    });
+
+    $("downloadJsonBtn").addEventListener("click", () => {
+      if (!lastResult) return;
+      const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${lastResult.bom_name || "astramet"}_analysis.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    loadHealthAndBoms();
+  </script>
+</body>
 </html>
