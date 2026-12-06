@@ -626,7 +626,7 @@
         const card = document.createElement("div");
         card.className = "rag-card";
         const src = p.source || p.title || p.heading || `Passage ${idx + 1}`;
-        const scoreVal = p.score !== undefined ? `relevance: ${Number(p.score).toFixed(3)}` : "";
+        const rel = p.similarity ?? p.score; const scoreVal = rel !== undefined ? `relevance: ${Number(rel).toFixed(3)}` : "";
         const content = p.content || p.text || p.snippet || JSON.stringify(p);
         card.innerHTML = `
           <div class="rag-meta"><span>${escapeHtml(src)}</span><span>${escapeHtml(scoreVal)}</span></div>

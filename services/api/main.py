@@ -19,10 +19,11 @@ from services.worker.graph import run_bom_analysis  # noqa: E402
 
 SAMPLE_BOMS_DIR = ROOT_DIR / "data" / "sample_boms"
 FRONTEND_INDEX = ROOT_DIR / "frontend" / "index.html"
+MAX_UPLOAD_BYTES = 1_000_000
 
 app = FastAPI(
     title="AstraMet-AI Sovereign Supply-Chain Engine",
-    version="0.2.0",
+    version="0.2.1",
 )
 
 app.add_middleware(
@@ -75,7 +76,15 @@ def analyze_sample_bom(bom_id: str):
 async def analyze_uploaded_bom(file: UploadFile = File(...)):
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Please upload a valid .csv BOM file.")
-    content = (await file.read()).decode("utf-8-sig")
+    raw = await file.read()
+    if not raw.strip():
+        raise HTTPException(status_code=400, detail="Uploaded CSV is empty.")
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="CSV too large (max 1 MB).")
+    try:
+        content = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=400, detail="Uploaded CSV must be valid UTF-8.")
     result = run_bom_analysis(Path(file.filename).stem, content)
     result.pop("bom_csv_text", None)
     return result
